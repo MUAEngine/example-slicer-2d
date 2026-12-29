@@ -494,3 +494,22 @@ fn the_autopilot_will_not_swing_through_a_bomb() {
     }
     assert_eq!(world.over, None, "the game ended, so something was cut that should not be");
 }
+
+#[test]
+fn one_blade_point_per_update_still_cuts() {
+    // The real loop pushes ONE point per update; every other test here pushes
+    // two before updating, which is not what the game does.
+    let mut world = one_fruit();
+    let mut x = 400.0_f32;
+    let mut cut = false;
+    for _ in 0..40 {
+        world.blade.push(Vec2::new(x, 360.0), true);
+        world.update(STEP);
+        x += 20.0;
+        if world.targets.iter().any(crate::game::Target::is_sliced) {
+            cut = true;
+            break;
+        }
+    }
+    assert!(cut, "a mouse moving 20 units a frame across the fruit never cut it");
+}
